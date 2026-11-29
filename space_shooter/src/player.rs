@@ -1,4 +1,4 @@
-use crate::{AppState, PauseState};
+use crate::{AppState, GAME_WIDTH, PauseState};
 use crate::health::Health;
 use bevy::prelude::*;
 
@@ -28,10 +28,8 @@ fn player_movement(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     mut query: Query<&mut Transform, With<Player>>,
-    window: Query<&mut Window>,
 ) {
-    let window = window.single().unwrap();
-    let right = window.resolution.width() / 2.0 - 50.0;
+    let right = GAME_WIDTH / 2.0 - 50.0;
     let left = -right;
     for mut transform in &mut query {
         if keys.pressed(KeyCode::ArrowRight) {

@@ -1,4 +1,5 @@
 use crate::AppState;
+use crate::GAME_HEIGHT;
 use crate::PauseState;
 use crate::difficulty::Difficulty;
 use bevy::prelude::*;
@@ -52,7 +53,6 @@ fn spawn_enemy(
     mut timer: ResMut<EnemySpawnTimer>,
     difficulty: Res<Difficulty>,
     enemy_query: Query<&EnemySlot, With<Enemy>>,
-    window: Query<&Window>,
 ) {
     timer.0.tick(time.delta());
 
@@ -81,10 +81,7 @@ fn spawn_enemy(
 
     let spawn_pos = free_positions[rng.random_range(0..free_positions.len())];
 
-    let Ok(window) = window.single() else {
-        return;
-    };
-    let start_y = window.resolution.height() / 2.0 + SPAWN_OFFSET_ABOVE_SCREEN;
+    let start_y = GAME_HEIGHT / 2.0 + SPAWN_OFFSET_ABOVE_SCREEN;
 
     commands.spawn((
         Enemy,

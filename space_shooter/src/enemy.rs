@@ -8,11 +8,11 @@ use rand::prelude::*;
 
 pub struct EnemyPlugin;
 
-#[derive(Resource)]
-pub struct EnemySpawnTimer(Timer);
-
 #[derive(Component)]
 pub struct Enemy;
+
+#[derive(Resource)]
+pub struct EnemySpawnTimer(Timer);
 
 #[derive(Component)]
 pub struct EnemyShootTimer(pub Timer);
@@ -37,14 +37,17 @@ impl Plugin for EnemyPlugin {
             TimerMode::Once,
         )));
         app.add_systems(OnEnter(GameState::BossFight), enemies_leave);
-        app.add_systems(Update, (
+        app.add_systems(
+            Update,
+            (
                 spawn_enemy.run_if(in_state(GameState::Normal)),
                 enemy_fly_in,
                 enemy_fly_out,
                 enemy_shoot_timer,
             )
-            .run_if(in_state(AppState::InGame))
-            .run_if(in_state(PauseState::Running)));
+                .run_if(in_state(AppState::InGame))
+                .run_if(in_state(PauseState::Running)),
+        );
     }
 }
 
@@ -131,7 +134,10 @@ fn enemy_fly_in(
 
 fn enemies_leave(mut commands: Commands, query: Query<Entity, With<Enemy>>) {
     for entity in query.iter() {
-        commands.entity(entity).remove::<EnemyEntering>().insert(EnemyLeaving);
+        commands
+            .entity(entity)
+            .remove::<EnemyEntering>()
+            .insert(EnemyLeaving);
     }
 }
 

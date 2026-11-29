@@ -6,35 +6,33 @@ mod collision;
 mod damage_effect;
 mod difficulty;
 mod enemy;
-mod game;
+mod escmenu;
 mod game_over;
 mod health;
 mod menu;
 mod player;
 mod powerup;
-mod settings;
 mod score;
-mod escmenu;
+mod settings;
 
 use asteroid::AsteroidPlugin;
-use boss::BossPlugin;
 use bevy::camera::{ScalingMode, Viewport, visibility::RenderLayers};
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
+use boss::BossPlugin;
 use bullet::BulletPlugin;
 use collision::CollisionPlugin;
 use damage_effect::DamageEffectPlugin;
 use difficulty::DifficultyPlugin;
 use enemy::EnemyPlugin;
-use game::GamePlugin;
+use escmenu::EscMenuPlugin;
 use game_over::GameOverPlugin;
 use health::HealthPlugin;
 use menu::MenuPlugin;
 use player::PlayerPlugin;
 use powerup::PowerUpPlugin;
-use settings::SettingsPlugin;
 use score::ScorePlugin;
-use escmenu::EscMenuPlugin;
+use settings::SettingsPlugin;
 
 #[derive(States, Debug, Clone, Copy, Default, Eq, PartialEq, Hash)]
 enum AppState {
@@ -50,7 +48,6 @@ enum PauseState {
     #[default]
     Running,
     Paused,
-    
 }
 
 // only exists while InGame, starts as Normal
@@ -62,14 +59,10 @@ enum GameState {
     BossFight,
 }
 
-
-
-/// Size of the playfield in world units. It stays the same in every window mode;
-/// a bigger window only scales it up, the rest of the screen stays black.
 pub const GAME_WIDTH: f32 = 600.0;
 pub const GAME_HEIGHT: f32 = 600.0;
 
-/// The camera that renders the game and the UI.
+// Camera renders Game & UI
 #[derive(Component)]
 struct GameCamera;
 
@@ -92,7 +85,6 @@ fn main() {
         .add_sub_state::<GameState>()
         .add_plugins(MenuPlugin)
         .add_plugins(SettingsPlugin)
-        .add_plugins(GamePlugin)
         .add_plugins(EscMenuPlugin)
         .add_plugins(PlayerPlugin)
         .add_plugins(BulletPlugin)

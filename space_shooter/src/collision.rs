@@ -29,6 +29,7 @@ fn player_enemy_bullet_collision(
     mut commands: Commands,
     mut player_query: Query<(&Transform, &mut Health), With<Player>>,
     bullet_query: Query<(Entity, &Transform), With<EnemyBullet>>,
+    asset_server: Res<AssetServer>,
 ) {
     let Ok((player_transform, mut health)) = player_query.single_mut() else {
         return;
@@ -42,6 +43,10 @@ fn player_enemy_bullet_collision(
 
         if distance < 35.0 {
             health.current = health.current.saturating_sub(1);
+            commands.spawn((
+                AudioPlayer::new(asset_server.load("Bonus/sfx_lose.ogg")),
+                PlaybackSettings::DESPAWN,
+            ));
 
             // Despawn bullet after hit
             commands.entity(bullet_entity).despawn();
@@ -54,6 +59,7 @@ fn player_asteroid_collision(
     mut commands: Commands,
     mut player_query: Query<(&Transform, &mut Health), With<Player>>,
     asteroid_query: Query<(Entity, &Transform), With<Asteroid>>,
+    asset_server: Res<AssetServer>,
 ) {
     let Ok((player_transform, mut health)) = player_query.single_mut() else {
         return;
@@ -67,6 +73,10 @@ fn player_asteroid_collision(
 
         if distance < 40.0 {
             health.current = health.current.saturating_sub(1);
+            commands.spawn((
+                AudioPlayer::new(asset_server.load("Bonus/sfx_lose.ogg")),
+                PlaybackSettings::DESPAWN,
+            ));
 
             // Despawn asteroid after hit
             commands.entity(asteroid_entity).despawn();

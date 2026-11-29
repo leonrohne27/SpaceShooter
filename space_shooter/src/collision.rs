@@ -6,6 +6,7 @@ use crate::bullet::PlayerBullet;
 use crate::enemy::Enemy;
 use crate::health::Health;
 use crate::player::Player;
+use crate::powerup::ActivePowerUps;
 use crate::score::Score;
 use bevy::prelude::*;
 
@@ -31,6 +32,7 @@ fn player_enemy_bullet_collision(
     mut commands: Commands,
     mut player_query: Query<(&Transform, &mut Health), With<Player>>,
     bullet_query: Query<(Entity, &Transform), With<EnemyBullet>>,
+    power_ups: Res<ActivePowerUps>,
 ) {
     let Ok((player_transform, mut health)) = player_query.single_mut() else {
         return;
@@ -43,7 +45,10 @@ fn player_enemy_bullet_collision(
             .distance(bullet_transform.translation.truncate());
 
         if distance < 35.0 {
-            health.current = health.current.saturating_sub(1);
+            // no damage while the shield is active
+            if !power_ups.shield() {
+                health.current = health.current.saturating_sub(1);
+            }
 
             // Despawn bullet after hit
             commands.entity(bullet_entity).despawn();
@@ -56,6 +61,7 @@ fn player_asteroid_collision(
     mut commands: Commands,
     mut player_query: Query<(&Transform, &mut Health), With<Player>>,
     asteroid_query: Query<(Entity, &Transform), With<Asteroid>>,
+    power_ups: Res<ActivePowerUps>,
 ) {
     let Ok((player_transform, mut health)) = player_query.single_mut() else {
         return;
@@ -68,7 +74,10 @@ fn player_asteroid_collision(
             .distance(asteroid_transform.translation.truncate());
 
         if distance < 40.0 {
-            health.current = health.current.saturating_sub(1);
+            // no damage while the shield is active
+            if !power_ups.shield() {
+                health.current = health.current.saturating_sub(1);
+            }
 
             // Despawn asteroid after hit
             commands.entity(asteroid_entity).despawn();

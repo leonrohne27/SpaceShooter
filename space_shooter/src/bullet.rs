@@ -2,6 +2,7 @@ use crate::{AppState, PauseState};
 use crate::boss::BossBullet;
 use crate::enemy::{Enemy, EnemyShootTimer};
 use crate::player::Player;
+use crate::powerup::ActivePowerUps;
 use bevy::prelude::*;
 
 // seconds between two player shots
@@ -45,6 +46,7 @@ fn player_bullet_shot(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     mut cooldown: ResMut<ShootCooldown>,
+    power_ups: Res<ActivePowerUps>,
     player_query: Query<&mut Transform, With<Player>>,
 ) {
     cooldown.0.tick(time.delta());
@@ -56,16 +58,21 @@ fn player_bullet_shot(
 
     let player_transform = player_query.single().unwrap();
 
-    commands.spawn((
-        PlayerBullet,
-        DespawnOnExit(AppState::InGame),
-        Sprite::from_image(asset_server.load("PNG/Lasers/laserBlue05.png")),
-        Transform::from_xyz(
-            player_transform.translation.x,
-            player_transform.translation.y + 40.0,
-            1.0,
-        ),
-    ));
+    // triple shot power-up: 3 bullets next to each other
+    let offsets: &[f32] = if power_ups.triple_shot() { &[-20.0, 0.0, 20.0] } else { &[0.0] };
+
+    for offset in offsets {
+        commands.spawn((
+            PlayerBullet,
+            DespawnOnExit(AppState::InGame),
+            Sprite::from_image(asset_server.load("PNG/Lasers/laserBlue05.png")),
+            Transform::from_xyz(
+                player_transform.translation.x + offset,
+                player_transform.translation.y + 40.0,
+                1.0,
+            ),
+        ));
+    }
 }
 
 pub fn enemy_bullet_shot(

@@ -11,6 +11,7 @@ mod game_over;
 mod health;
 mod menu;
 mod player;
+mod powerup;
 mod settings;
 mod score;
 mod escmenu;
@@ -30,6 +31,7 @@ use game_over::GameOverPlugin;
 use health::HealthPlugin;
 use menu::MenuPlugin;
 use player::PlayerPlugin;
+use powerup::PowerUpPlugin;
 use settings::SettingsPlugin;
 use score::ScorePlugin;
 use escmenu::EscMenuPlugin;
@@ -98,6 +100,7 @@ fn main() {
         .add_plugins(HealthPlugin)
         .add_plugins(EnemyPlugin)
         .add_plugins(BossPlugin)
+        .add_plugins(PowerUpPlugin)
         .add_plugins(CollisionPlugin)
         .add_plugins(ScorePlugin)
         .add_plugins(DamageEffectPlugin)

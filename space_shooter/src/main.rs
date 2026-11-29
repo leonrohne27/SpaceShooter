@@ -29,6 +29,16 @@ enum AppState {
     InGame,
 }
 
+#[derive(States, Debug, Clone, Copy, Default, Eq, PartialEq, Hash)]
+enum PauseState {
+    #[default]
+    Running,
+    Paused,
+    
+}
+
+
+
 fn main() {
     App::new()
         .add_systems(Startup, setup)
@@ -42,6 +52,7 @@ fn main() {
             ..default()
         }))
         .init_state::<AppState>()
+        .init_state::<PauseState>()
         .add_plugins(MenuPlugin)
         .add_plugins(GamePlugin)
         .add_plugins(EscMenuPlugin)

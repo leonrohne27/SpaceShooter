@@ -1,4 +1,4 @@
-use crate::AppState;
+use crate::{AppState, PauseState};
 use crate::enemy::{Enemy, EnemyShootTimer};
 use crate::player::Player;
 use bevy::prelude::*;
@@ -21,15 +21,9 @@ impl Plugin for BulletPlugin {
                 player_bullet_movement,
                 enemy_bullet_movement,
             )
-                .run_if(crate::escmenu::gameplay_running),
+                .run_if(in_state(AppState::InGame))
+                .run_if(in_state(PauseState::Running)),
         );
-        app.add_systems(OnExit(AppState::InGame), despawn_bullets);
-    }
-}
-
-fn despawn_bullets(mut commands: Commands, bullets: Query<Entity, Or<(With<PlayerBullet>, With<EnemyBullet>)>>) {
-    for entity in &bullets {
-        commands.entity(entity).despawn();
     }
 }
 

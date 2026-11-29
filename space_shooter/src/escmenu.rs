@@ -1,4 +1,4 @@
-use crate::{button::button, AppState};
+use crate::{button::button, AppState, PauseState};
 use bevy::{
     app::AppExit,
     prelude::*,
@@ -10,52 +10,41 @@ pub struct EscMenuPlugin;
 #[derive(Component)]
 struct EscMenuUI;
 
-#[derive(Resource, Default)]
-pub struct EscMenuState {
-    open: bool,
-}
 
 impl Plugin for EscMenuPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<EscMenuState>()
-            .add_systems(
-                Update,
-                toggle_escmenu.run_if(in_state(AppState::InGame)),
-            )
-            .add_systems(OnExit(AppState::InGame), despawn_escmenu);
+        app.add_systems(
+            Update,
+            toggle_escmenu.run_if(in_state(AppState::InGame)),
+        )
+        .add_systems(OnEnter(PauseState::Paused), spawn_escmenu)
+        .add_systems(OnExit(PauseState::Paused), despawn_escmenu);
     }
 }
 
 fn toggle_escmenu(
     keys: Res<ButtonInput<KeyCode>>,
-    mut menu: ResMut<EscMenuState>,
-    mut time: ResMut<Time<Virtual>>,
-    mut commands: Commands,
-    assets: Res<AssetServer>,
-    query: Query<Entity, With<EscMenuUI>>,
+    pause: Res<State<PauseState>>,
+    mut next_pause: ResMut<NextState<PauseState>>
 ) {
     if !keys.just_pressed(KeyCode::Escape) {
         return;
     }
 
-    menu.open = !menu.open;
-
-    if menu.open {
-        time.pause();
-        spawn_escmenu(commands, assets);
+    if *pause.get() == PauseState::Running {
+        next_pause.set(PauseState::Paused);
     } else {
-        time.unpause();
-
-        for entity in &query {
-            commands.entity(entity).despawn();
-        }
+        next_pause.set(PauseState::Running);
     }
 }
 
 fn spawn_escmenu(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
+    mut time: ResMut<Time<Virtual>>
 ) {
+    time.pause();
+
     commands
         .spawn((
             EscMenuUI,
@@ -83,6 +72,10 @@ fn spawn_escmenu(
                     ..default()
                 },
             ));
+            parent.spawn((
+                button(&asset_server, "Continue"),
+                observe(continue_clicked),
+            ));
 
             parent.spawn((
                 button(&asset_server, "Back to Menu"),
@@ -96,10 +89,19 @@ fn spawn_escmenu(
         });
 }
 
+fn continue_clicked(
+    _event: On<Activate>,
+    mut next_pause: ResMut<NextState<PauseState>>,
+) {
+    next_pause.set(PauseState::Running);
+}
+
 fn back_to_menu(
     _event: On<Activate>,
     mut next_state: ResMut<NextState<AppState>>,
+    mut next_pause: ResMut<NextState<PauseState>>
 ) {
+    next_pause.set(PauseState::Running);
     next_state.set(AppState::Menu);
 }
 
@@ -113,20 +115,11 @@ fn quit_clicked(
 fn despawn_escmenu(
     mut commands: Commands,
     query: Query<Entity, With<EscMenuUI>>,
-    mut menu: ResMut<EscMenuState>,
     mut time: ResMut<Time<Virtual>>,
 ) {
     for entity in &query {
         commands.entity(entity).despawn();
     }
 
-    menu.open = false;
     time.unpause();
-}
-
-pub fn gameplay_running(
-    state: Res<State<AppState>>,
-    menu: Res<EscMenuState>,
-) -> bool {
-    *state.get() == AppState::InGame && !menu.open
 }

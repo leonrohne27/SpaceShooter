@@ -6,6 +6,7 @@ mod damage_effect;
 mod difficulty;
 mod enemy;
 mod game;
+mod game_over;
 mod health;
 mod menu;
 mod player;
@@ -19,6 +20,7 @@ use damage_effect::DamageEffectPlugin;
 use difficulty::DifficultyPlugin;
 use enemy::EnemyPlugin;
 use game::GamePlugin;
+use game_over::GameOverPlugin;
 use health::HealthPlugin;
 use menu::MenuPlugin;
 use player::PlayerPlugin;
@@ -29,6 +31,7 @@ enum AppState {
     #[default]
     Menu,
     InGame,
+    GameOver,
 }
 
 fn main() {
@@ -55,6 +58,7 @@ fn main() {
         .add_plugins(ScorePlugin)
         .add_plugins(DamageEffectPlugin)
         .add_plugins(DifficultyPlugin)
+        .add_plugins(GameOverPlugin)
         .run();
 }
 

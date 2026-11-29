@@ -94,6 +94,7 @@ fn spawn_enemy(
             difficulty.shoot_interval(),
             TimerMode::Repeating,
         )),
+        DespawnOnExit(AppState::InGame),
         Sprite::from_image(asset_server.load("PNG/Enemies/enemyRed1.png")),
         Transform::from_xyz(spawn_pos.x, start_y, 1.0),
     ));

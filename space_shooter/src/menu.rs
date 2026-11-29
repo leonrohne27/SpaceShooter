@@ -11,13 +11,17 @@ struct MenuUI;
 
 #[derive(Component)]
 struct PlayButton;
+#[derive(Component)]
+struct SettingsButton;
+#[derive(Component)]
+struct QuitButton;
 pub struct MenuPlugin;
 
 impl Plugin for MenuPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(OnEnter(AppState::Menu), spawn_menu);
         app.add_systems(OnExit(AppState::Menu), despawn_menu);
-        app.add_observer(button_on_hover);
+        app.add_systems(Update, button_on_hover.run_if(in_state(AppState::Menu)));
     }
 }
 
@@ -77,11 +81,13 @@ fn spawn_menu(mut commands: Commands, asset_server: Res<AssetServer>) {
             ));
             parent.spawn((
                 button(&asset_server, "Settings"),
-                observe(settings_clicked)
+                SettingsButton,
+                observe(settings_clicked),
             ));
             parent.spawn((
                 button(&asset_server, "Quit Game"),
-                observe(quit_clicked)
+                QuitButton,
+                observe(quit_clicked),
             ));
         });
 }

@@ -1,18 +1,32 @@
 mod asteroid;
 mod bullet;
 mod button;
+mod collision;
+mod damage_effect;
+mod difficulty;
+mod enemy;
 mod game;
+mod game_over;
+mod health;
 mod menu;
 mod player;
 mod settings;
+mod score;
 
 use asteroid::AsteroidPlugin;
 use bevy::prelude::*;
 use bullet::BulletPlugin;
+use collision::CollisionPlugin;
+use damage_effect::DamageEffectPlugin;
+use difficulty::DifficultyPlugin;
+use enemy::EnemyPlugin;
 use game::GamePlugin;
+use game_over::GameOverPlugin;
+use health::HealthPlugin;
 use menu::MenuPlugin;
 use player::PlayerPlugin;
 use settings::SettingsPlugin;
+use score::ScorePlugin;
 
 #[derive(States, Debug, Clone, Copy, Default, Eq, PartialEq, Hash)]
 enum AppState {
@@ -20,6 +34,7 @@ enum AppState {
     Menu,
     Settings,
     InGame,
+    GameOver,
 }
 
 fn main() {
@@ -41,6 +56,13 @@ fn main() {
         .add_plugins(PlayerPlugin)
         .add_plugins(BulletPlugin)
         .add_plugins(AsteroidPlugin)
+        .add_plugins(HealthPlugin)
+        .add_plugins(EnemyPlugin)
+        .add_plugins(CollisionPlugin)
+        .add_plugins(ScorePlugin)
+        .add_plugins(DamageEffectPlugin)
+        .add_plugins(DifficultyPlugin)
+        .add_plugins(GameOverPlugin)
         .run();
 }
 

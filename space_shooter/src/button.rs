@@ -1,7 +1,5 @@
 use bevy::{
-    picking::hover::Hovered,
-    prelude::*,
-    ui_widgets::Button};
+    picking::hover::Hovered, prelude::*, ui_widgets::Button};
 
 pub fn button(asset_server: &AssetServer, text: &'static str) -> impl Bundle {
     (
@@ -29,13 +27,18 @@ pub fn button(asset_server: &AssetServer, text: &'static str) -> impl Bundle {
     )
 }
 
-pub fn button_on_hover(event: On<Insert,Hovered>, mut buttons: Query<(&Hovered, &mut BackgroundColor), With<Button>>,){
-    if let Ok((hovered, mut color)) = buttons.get_mut(event.entity) {
+pub fn button_on_hover(time: Res<Time>, buttons: Query<(&Hovered, &Children), With<Button>>, mut text_query: Query<&mut TextColor, With<Text>>){
+    let hue = (time.elapsed_secs()*120.0) % 360.0;
+    let rainbow = Color::hsl(hue, 1.0,0.6);
+
+    for (hovered, children) in &buttons {
+        let Ok(mut text_color) = text_query.get_mut(children[0]) else {
+            continue;
+        };
         if hovered.get() {
-            *color= Color::srgb(0.25, 0.25, 0.25).into();
+            *text_color = TextColor(rainbow);
         } else {
-            *color = Color::srgb(0.15, 0.15, 0.15).into();
+            *text_color = TextColor(Color::WHITE);
         };
     }
-    
 }

@@ -3,14 +3,13 @@ use crate::health::Health;
 use crate::player::Player;
 use bevy::prelude::*;
 
-/// How long the red edge glow lasts after taking damage (seconds).
+// Damage effect duration in seconds
 const FLASH_DURATION: f32 = 0.4;
-/// Maximum opacity of the outermost glow layer.
+// Maximum opacity of the outermost glow layer.
 const FLASH_MAX_ALPHA: f32 = 0.4;
-/// Thickness of each glow layer in pixels.
+// Thickness of each glow layer in pixels.
 const LAYER_WIDTH: f32 = 6.0;
-/// Relative strength of each layer, from the screen edge inwards.
-/// Several stacked layers with decreasing opacity give a soft glow.
+// Relative strength of each layer. From outermost to innermost
 const LAYER_STRENGTHS: [f32; 5] = [1.0, 0.65, 0.4, 0.2, 0.08];
 
 pub struct DamageEffectPlugin;
@@ -67,7 +66,7 @@ fn spawn_flash_overlay(mut commands: Commands) {
     }
 }
 
-/// Starts the flash whenever the player's health drops.
+// Flashing when player health drops
 fn detect_damage(
     player_query: Query<&Health, With<Player>>,
     mut flash: ResMut<DamageFlash>,
@@ -86,7 +85,7 @@ fn detect_damage(
     *last_health = Some(health.current);
 }
 
-/// Fades the red edge out over the flash duration.
+// Fades the red edge out over the flash duration
 fn update_flash_overlay(
     time: Res<Time>,
     mut flash: ResMut<DamageFlash>,

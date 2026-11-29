@@ -14,11 +14,10 @@ pub struct Enemy;
 #[derive(Component)]
 pub struct EnemyShootTimer(pub Timer);
 
-/// The formation slot an enemy occupies (its final position).
 #[derive(Component)]
 pub struct EnemySlot(pub Vec2);
 
-/// Marks an enemy that is still flying in from above the screen.
+// Marks an enemy that is still flying in from above the screen
 #[derive(Component)]
 pub struct EnemyEntering;
 
@@ -37,15 +36,13 @@ impl Plugin for EnemyPlugin {
     }
 }
 
-/// One slot per column across the full screen width -> at most 5 enemies at once.
+// enemy slots
 const X_POSITIONS: [f32; 5] = [-250.0, -125.0, 0.0, 125.0, 250.0];
 
-/// Height of the enemy row, with some distance to the top window edge.
+// Distance of the enemies from top edge of the window
 const ENEMY_ROW_Y: f32 = 150.0;
 
-/// How far above the top window edge enemies start.
 const SPAWN_OFFSET_ABOVE_SCREEN: f32 = 60.0;
-/// How quickly enemies approach their slot (higher = faster); they slow down as they arrive.
 const FLY_IN_SPEED: f32 = 6.0;
 
 fn spawn_enemy(
@@ -63,8 +60,7 @@ fn spawn_enemy(
         return;
     }
 
-    // Restart the timer right away, so spawning keeps trying even while the row is full.
-    // The interval gets shorter the longer the run lasts.
+    // accelerating timer
     let mut rng = rand::rng();
     let (min_interval, max_interval) = difficulty.spawn_interval();
     timer.0 = Timer::from_seconds(
@@ -72,7 +68,7 @@ fn spawn_enemy(
         TimerMode::Once,
     );
 
-    // Check against the target slots, so enemies still flying in count as occupying theirs.
+    // Check against the target slots, so enemies still flying in count as occupying theirs
     let free_positions: Vec<Vec2> = X_POSITIONS
         .iter()
         .map(|&x| Vec2::new(x, ENEMY_ROW_Y))
@@ -103,7 +99,7 @@ fn spawn_enemy(
     ));
 }
 
-/// Moves newly spawned enemies down into their slot, slowing down as they arrive.
+// moving enemy to their slot with smooth animation
 fn enemy_fly_in(
     mut commands: Commands,
     time: Res<Time>,
@@ -122,7 +118,7 @@ fn enemy_fly_in(
     }
 }
 
-/// Only enemies that have reached their slot start shooting.
+// delay until enemies start shooting
 fn enemy_shoot_timer(
     time: Res<Time>,
     mut query: Query<&mut EnemyShootTimer, (With<Enemy>, Without<EnemyEntering>)>,

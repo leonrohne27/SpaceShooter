@@ -37,6 +37,11 @@ fn spawn_game_over_screen(
     let font = asset_server.load("Bonus/kenvector_future_thin.ttf");
 
     commands.spawn((
+        AudioPlayer::new(asset_server.load("Bonus/sfx_game_over.ogg")),
+        PlaybackSettings::DESPAWN,
+        DespawnOnExit(AppState::GameOver),
+    ));
+    commands.spawn((
         DespawnOnExit(AppState::GameOver),
         ImageNode::new(asset_server.load("Backgrounds/darkPurple.png")),
         Node {

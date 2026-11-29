@@ -1,5 +1,4 @@
 use crate::{AppState, PauseState};
-use crate::boss::BossBullet;
 use crate::enemy::{Enemy, EnemyShootTimer};
 use crate::player::Player;
 use crate::powerup::ActivePowerUps;
@@ -73,6 +72,11 @@ fn player_bullet_shot(
             ),
         ));
     }
+    commands.spawn((
+        AudioPlayer::new(asset_server.load("Bonus/sfx_laser1.ogg")),
+        PlaybackSettings::DESPAWN,
+        DespawnOnExit(AppState::InGame),
+    ));
 }
 
 pub fn enemy_bullet_shot(
@@ -87,6 +91,11 @@ pub fn enemy_bullet_shot(
                 DespawnOnExit(AppState::InGame),
                 Sprite::from_image(asset_server.load("PNG/Lasers/laserRed05.png")),
                 Transform::from_xyz(transform.translation.x, transform.translation.y - 40.0, 1.0),
+            ));
+            commands.spawn((
+                AudioPlayer::new(asset_server.load("Bonus/sfx_laser2.ogg")),
+                PlaybackSettings::DESPAWN,
+                DespawnOnExit(AppState::InGame),
             ));
         }
     }

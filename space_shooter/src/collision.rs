@@ -32,6 +32,7 @@ fn player_enemy_bullet_collision(
     mut commands: Commands,
     mut player_query: Query<(&Transform, &mut Health), With<Player>>,
     bullet_query: Query<(Entity, &Transform), With<EnemyBullet>>,
+    asset_server: Res<AssetServer>,
     power_ups: Res<ActivePowerUps>,
 ) {
     let Ok((player_transform, mut health)) = player_query.single_mut() else {
@@ -48,6 +49,10 @@ fn player_enemy_bullet_collision(
             // no damage while the shield is active
             if !power_ups.shield() {
                 health.current = health.current.saturating_sub(1);
+                commands.spawn((
+                    AudioPlayer::new(asset_server.load("Bonus/sfx_lose.ogg")),
+                    PlaybackSettings::DESPAWN,
+                ));
             }
 
             // Despawn bullet after hit
@@ -62,6 +67,7 @@ fn player_asteroid_collision(
     mut player_query: Query<(&Transform, &mut Health), With<Player>>,
     asteroid_query: Query<(Entity, &Transform), With<Asteroid>>,
     power_ups: Res<ActivePowerUps>,
+    asset_server: Res<AssetServer>,
 ) {
     let Ok((player_transform, mut health)) = player_query.single_mut() else {
         return;
@@ -77,6 +83,10 @@ fn player_asteroid_collision(
             // no damage while the shield is active
             if !power_ups.shield() {
                 health.current = health.current.saturating_sub(1);
+                commands.spawn((
+                AudioPlayer::new(asset_server.load("Bonus/sfx_lose.ogg")),
+                PlaybackSettings::DESPAWN,
+            ));
             }
 
             // Despawn asteroid after hit

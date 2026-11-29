@@ -2,7 +2,7 @@ use crate::AppState;
 use bevy::prelude::*;
 
 // in seconds
-const TIME_TO_MAX_DIFFICULTY: f32 = 120.0;
+const TIME_TO_MAX_DIFFICULTY: f32 = 360.0;
 
 // seconds between enemy spawns
 const SPAWN_INTERVAL_START: (f32, f32) = (2.0, 3.0);

@@ -4,7 +4,13 @@ use crate::enemy::{Enemy, EnemyShootTimer};
 use crate::player::Player;
 use bevy::prelude::*;
 
+// seconds between two player shots
+const SHOOT_COOLDOWN: f32 = 0.3;
+
 pub struct BulletPlugin;
+
+#[derive(Resource)]
+struct ShootCooldown(Timer);
 
 #[derive(Component)]
 pub struct PlayerBullet;
@@ -14,6 +20,11 @@ pub struct EnemyBullet;
 
 impl Plugin for BulletPlugin {
     fn build(&self, app: &mut App) {
+        let mut cooldown = Timer::from_seconds(SHOOT_COOLDOWN, TimerMode::Once);
+        // start finished, so the first shot works right away
+        cooldown.finish();
+        app.insert_resource(ShootCooldown(cooldown));
+
         app.add_systems(
             Update,
             (
@@ -32,11 +43,16 @@ fn player_bullet_shot(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     keys: Res<ButtonInput<KeyCode>>,
+    time: Res<Time>,
+    mut cooldown: ResMut<ShootCooldown>,
     player_query: Query<&mut Transform, With<Player>>,
 ) {
-    if !keys.just_pressed(KeyCode::Space) {
+    cooldown.0.tick(time.delta());
+
+    if !keys.just_pressed(KeyCode::Space) || !cooldown.0.is_finished() {
         return;
     }
+    cooldown.0.reset();
 
     let player_transform = player_query.single().unwrap();
 

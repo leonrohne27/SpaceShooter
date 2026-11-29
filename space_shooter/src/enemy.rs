@@ -1,4 +1,5 @@
 use crate::AppState;
+use crate::PauseState;
 use crate::difficulty::Difficulty;
 use bevy::prelude::*;
 use rand::prelude::*;
@@ -29,7 +30,7 @@ impl Plugin for EnemyPlugin {
             rng.random_range(2.0..3.0),
             TimerMode::Once,
         )));
-        app.add_systems(Update, (spawn_enemy, enemy_shoot_timer)
+        app.add_systems(Update, (spawn_enemy, enemy_fly_in, enemy_shoot_timer)
             .run_if(in_state(AppState::InGame))
             .run_if(in_state(PauseState::Running)));
     }

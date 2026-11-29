@@ -1,4 +1,5 @@
 use crate::{AppState, PauseState};
+use crate::boss::BossBullet;
 use crate::enemy::{Enemy, EnemyShootTimer};
 use crate::player::Player;
 use crate::powerup::ActivePowerUps;

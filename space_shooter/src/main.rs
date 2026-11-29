@@ -10,6 +10,7 @@ mod game_over;
 mod health;
 mod menu;
 mod player;
+mod settings;
 mod score;
 
 use asteroid::AsteroidPlugin;
@@ -24,12 +25,14 @@ use game_over::GameOverPlugin;
 use health::HealthPlugin;
 use menu::MenuPlugin;
 use player::PlayerPlugin;
+use settings::SettingsPlugin;
 use score::ScorePlugin;
 
 #[derive(States, Debug, Clone, Copy, Default, Eq, PartialEq, Hash)]
 enum AppState {
     #[default]
     Menu,
+    Settings,
     InGame,
     GameOver,
 }
@@ -48,6 +51,7 @@ fn main() {
         }))
         .init_state::<AppState>()
         .add_plugins(MenuPlugin)
+        .add_plugins(SettingsPlugin)
         .add_plugins(GamePlugin)
         .add_plugins(PlayerPlugin)
         .add_plugins(BulletPlugin)

@@ -102,10 +102,11 @@ fn play_clicked(_activate: On<Activate>, mut next_state: ResMut<NextState<AppSta
     next_state.set(AppState::InGame);
 }
 
-fn settings_clicked(_activate: On<Activate>, mut next_state: ResMut<NextState<AppState>>) {
-    next_state.set(AppState::Settings);
+
+fn settings_clicked(_activate: On<Activate>, mut next_state: ResMut<NextState<AppState>>){
+    next_state.set(AppState::Settings)
 }
 
-fn quit_clicked(_activate: On<Activate>, mut exit:MessageWriter<AppExit>) {
+fn quit_clicked(_activate: On<Activate>, mut exit: MessageWriter<AppExit>){
     exit.write(AppExit::Success);
 }

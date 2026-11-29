@@ -38,10 +38,14 @@ fn spawn_settings(
     asset_server: Res<AssetServer>,
     windows: Query<&Window, With<PrimaryWindow>>,
 ) {
-    let current_mode = windows
-        .single()
-        .map(|window| window_mode_label(&window.mode))
-        .unwrap_or("Window");
+    let Ok(window) = windows.single() else {
+        return;
+    };
+    let current_mode = if window.mode == WindowMode:: Windowed {
+        "Window"
+    } else {
+        "Borderless Fullscreen"
+    };
     let value = 0.5;
 
     commands.spawn((
@@ -99,7 +103,11 @@ fn spawn_settings(
 
                     row.spawn((
                         DisplayModeMenu,
-                        Node::default(),
+                        Node{
+                            width: px(300),
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
                         observe(display_mode_menu_event),
                         children![(
                             button(&asset_server, current_mode),
@@ -202,6 +210,30 @@ fn despawn_settings(mut commands: Commands, query: Query<Entity, With<SettingUI>
     }
 }
 
+fn spawn_mode_menu(anchor: Entity, assets: &AssetServer, mut commands: Commands,){
+    commands.entity(anchor).with_children(|parent| {
+        parent.spawn((
+            MenuPopup::default(),
+            Node {
+                position_type: PositionType::Absolute,
+                top: percent(100),
+                left: px(0),
+                width: percent(100),
+                flex_direction: FlexDirection::Column,
+                ..default()
+            },
+            GlobalZIndex(100),
+            BackgroundColor(Color::srgb(0.20, 0.20, 0.25)),
+            children![
+                display_mode_item(WindowMode::Windowed, assets),
+                display_mode_item(WindowMode::BorderlessFullscreen(MonitorSelection::Current), assets),
+               // display_mode_item(WindowMode::Fullscreen(MonitorSelection::Current, VideoModeSelection::Current), assets),
+            ]
+        ));
+    });
+}
+
+// open or close display dropdown
 fn display_mode_menu_event(event: On<MenuEvent>,
     menu: Single<(Entity, &Children), With<DisplayModeMenu>>,
     popups: Query<Entity, With<MenuPopup>>,
@@ -237,36 +269,22 @@ fn display_mode_menu_event(event: On<MenuEvent>,
 
 }
 
-fn spawn_mode_menu(anchor: Entity, assets: &AssetServer, mut commands: Commands,){
-    commands.entity(anchor).with_children(|parent| {
-        parent.spawn((
-            MenuPopup::default(),
-            Node {
-                position_type: PositionType::Absolute,
-                top: percent(100),
-                left: px(0),
-                width: percent(100),
-                flex_direction: FlexDirection::Column,
-                ..default()
-            },
-            GlobalZIndex(100),
-            BackgroundColor(Color::srgb(0.20, 0.20, 0.25)),
-            children![
-                display_mode_item(WindowMode::Windowed, assets),
-                display_mode_item(WindowMode::BorderlessFullscreen(MonitorSelection::Current), assets),
-               // display_mode_item(WindowMode::Fullscreen(MonitorSelection::Current, VideoModeSelection::Current), assets),
-            ]
-        ));
-    });
-}
-
+// creating dropdown list
 fn display_mode_item(mode: WindowMode, assets: &AssetServer) -> impl Bundle {
-    let label = window_mode_label(&mode);
+    let label = if mode == WindowMode::Windowed {
+        "Window"
+    } else {
+        "Borderless fullscreen"
+    };
+    
       (
         MenuItem,
         TabIndex(0),
         Node {
-            padding: UiRect::all(px(10)),
+            width: percent(100),
+            height: px(45),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
             ..default()
         },
         children![(Text::new(label),
@@ -281,16 +299,19 @@ fn display_mode_item(mode: WindowMode, assets: &AssetServer) -> impl Bundle {
             mut windows: Query<&mut Window, With<PrimaryWindow>>,
             buttons: Query<&Children, With<DisplayModeButton>>,
             mut texts: Query<&mut Text>| {
+
                 let Ok(mut window) = windows.single_mut() else {
                     return;
                 };
                 window.mode = mode.clone();
 
-                if let Ok(children) = buttons.single() {
-                    if let Some(text_entity) = children.iter().next() {
-                        if let Ok(mut text) = texts.get_mut(text_entity) {
-                            *text = Text::new(label);
-                        }
+                // gets first child from dropdown menu and update it
+                let Ok(children) = buttons.single() else {
+                    return;
+                };
+                if let Some(child) = children.iter().next() {
+                    if let Ok(mut text) = texts.get_mut(child) {
+                        *text = Text::new(label);
                     }
                 }
             },
@@ -298,18 +319,11 @@ fn display_mode_item(mode: WindowMode, assets: &AssetServer) -> impl Bundle {
     )
 }
 
-fn window_mode_label(mode: &WindowMode) -> &'static str {
-    match mode {
-        WindowMode::Windowed => "Window",
-        WindowMode::BorderlessFullscreen(_) => "Borderless fullscreen",
-        WindowMode::Fullscreen(..) => "Fullscreen",
-    }
-}
-
 fn back_clicked(_event: On<Activate>, mut next_state: ResMut<NextState<AppState>>){
     next_state.set(AppState::Menu);
 }
 
+//updates Slider and percentage
 fn audio_slider_changed(event: On<ValueChange<f32>>,
     mut commands: Commands, 
     mut thumbs: Query<&mut Node, With<AudioSliderThumb>>, 

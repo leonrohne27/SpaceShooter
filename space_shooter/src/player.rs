@@ -1,4 +1,4 @@
-use crate::AppState;
+use crate::{AppState, PauseState};
 use crate::health::Health;
 use bevy::prelude::*;
 
@@ -10,7 +10,7 @@ pub struct Player;
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(OnEnter(AppState::InGame), load_player);
-        app.add_systems(Update, player_movement.run_if(in_state(AppState::InGame)));
+        app.add_systems(Update, player_movement.run_if(in_state(AppState::InGame)).run_if(in_state(PauseState::Running)));
     }
 }
 

@@ -1,4 +1,4 @@
-use crate::AppState;
+use crate::{AppState, PauseState};
 use crate::player::Player;
 use bevy::prelude::*;
 
@@ -23,7 +23,9 @@ impl Plugin for HealthPlugin {
         app.add_systems(OnEnter(AppState::InGame), spawn_hearts);
         app.add_systems(
             Update,
-            update_health_ui_system.run_if(in_state(AppState::InGame)),
+            update_health_ui_system
+                .run_if(in_state(AppState::InGame))
+                .run_if(in_state(PauseState::Running)),
         );
     }
 }
@@ -46,16 +48,16 @@ fn spawn_hearts(
     };
     commands
         .spawn((
+            HealthUI,
             DespawnOnExit(AppState::InGame),
             Node {
-                width: Val::Percent(100.0),
-                position_type: PositionType::Absolute,
-                justify_content: JustifyContent::Center,
-                flex_direction: FlexDirection::Column,
-                bottom: Val::Px(5.0),
-                ..default()
-            },
-        ))
+            width: Val::Percent(100.0),
+            position_type: PositionType::Absolute,
+            justify_content: JustifyContent::Center,
+            flex_direction: FlexDirection::Column,
+            bottom: Val::Px(5.0),
+            ..default()
+        },))
         .with_children(|parent| {
             parent
                 .spawn(Node {

@@ -12,6 +12,7 @@ mod menu;
 mod player;
 mod settings;
 mod score;
+mod escmenu;
 
 use asteroid::AsteroidPlugin;
 use bevy::prelude::*;
@@ -27,6 +28,7 @@ use menu::MenuPlugin;
 use player::PlayerPlugin;
 use settings::SettingsPlugin;
 use score::ScorePlugin;
+use escmenu::EscMenuPlugin;
 
 #[derive(States, Debug, Clone, Copy, Default, Eq, PartialEq, Hash)]
 enum AppState {
@@ -36,6 +38,16 @@ enum AppState {
     InGame,
     GameOver,
 }
+
+#[derive(States, Debug, Clone, Copy, Default, Eq, PartialEq, Hash)]
+enum PauseState {
+    #[default]
+    Running,
+    Paused,
+    
+}
+
+
 
 fn main() {
     App::new()
@@ -50,9 +62,11 @@ fn main() {
             ..default()
         }))
         .init_state::<AppState>()
+        .init_state::<PauseState>()
         .add_plugins(MenuPlugin)
         .add_plugins(SettingsPlugin)
         .add_plugins(GamePlugin)
+        .add_plugins(EscMenuPlugin)
         .add_plugins(PlayerPlugin)
         .add_plugins(BulletPlugin)
         .add_plugins(AsteroidPlugin)

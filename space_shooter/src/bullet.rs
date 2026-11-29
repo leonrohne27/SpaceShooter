@@ -1,4 +1,4 @@
-use crate::AppState;
+use crate::{AppState, PauseState};
 use crate::enemy::{Enemy, EnemyShootTimer};
 use crate::player::Player;
 use bevy::prelude::*;
@@ -21,7 +21,8 @@ impl Plugin for BulletPlugin {
                 player_bullet_movement,
                 enemy_bullet_movement,
             )
-                .run_if(in_state(AppState::InGame)),
+                .run_if(in_state(AppState::InGame))
+                .run_if(in_state(PauseState::Running)),
         );
     }
 }

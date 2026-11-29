@@ -1,5 +1,6 @@
 use crate::AppState;
-use bevy::prelude::*;
+use crate::PauseState;
+use bevy::{prelude::*, };
 
 pub struct ScorePlugin;
 
@@ -22,8 +23,11 @@ impl Plugin for ScorePlugin {
         app.add_systems(OnEnter(AppState::InGame), (reset_score, spawn_score_ui));
         app.add_systems(
             Update,
-            (score_over_time, update_score_ui).run_if(in_state(AppState::InGame)),
+            (score_over_time, update_score_ui)
+                .run_if(in_state(AppState::InGame))
+                .run_if(in_state(PauseState::Running)),
         );
+
     }
 }
 
@@ -34,6 +38,7 @@ fn reset_score(mut score: ResMut<Score>, mut timer: ResMut<ScoreTimer>) {
 
 // Display the Score
 fn spawn_score_ui(mut commands: Commands, asset_server: Res<AssetServer>) {
+
     commands.spawn((
         Text::new("Score: 0"),
         TextFont {

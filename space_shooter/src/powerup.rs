@@ -147,31 +147,56 @@ fn collect_power_ups(
         }
         commands.entity(entity).despawn();
 
-        match power_up {
-            PowerUp::Heal => health.current = (health.current + 1).min(health.max),
-            PowerUp::Shield => {
-                active.shield.reset();
-                if shield_query.is_empty() {
-                    commands.entity(player).with_child((
-                        ShieldVisual,
-                        Sprite::from_image(asset_server.load("PNG/Effects/shield1.png")),
-                    ));
-                }
-            }
-            PowerUp::TripleShot => active.triple_shot.reset(),
+        let sound = match power_up {
+        PowerUp::Heal => {
+            health.current = (health.current + 1).min(health.max);
+            "Bonus/sfx_pickup_health.ogg"
         }
+        PowerUp::Shield => {
+            active.shield.reset();
+
+            if shield_query.is_empty() {
+                commands.entity(player).with_child((
+                    ShieldVisual,
+                    Sprite::from_image(
+                        asset_server.load("PNG/Effects/shield1.png"),
+                    ),
+                ));
+            }
+
+            "Bonus/sfx_ShieldUp.ogg"
+        }
+        PowerUp::TripleShot => {
+            active.triple_shot.reset();
+            "Bonus/sfx_pickup_tripleshot.ogg"
+        }};
+
+        commands.spawn((
+            AudioPlayer::new(asset_server.load(sound)),
+            PlaybackSettings::DESPAWN,
+            DespawnOnExit(AppState::InGame),
+        ));
     }
 }
 
 // count down active power-ups, remove the shield sprite when it runs out
 fn tick_power_ups(
     mut commands: Commands,
+    asset_server: Res<AssetServer>,
     time: Res<Time>,
     mut active: ResMut<ActivePowerUps>,
     shield_query: Query<Entity, With<ShieldVisual>>,
 ) {
     active.shield.tick(time.delta());
     active.triple_shot.tick(time.delta());
+
+    if active.shield.just_finished() {
+        commands.spawn((
+            AudioPlayer::new(asset_server.load("Bonus/sfx_shieldDown.ogg")),
+            PlaybackSettings::DESPAWN,
+            DespawnOnExit(AppState::InGame),
+        ));
+    }
 
     if !active.shield() {
         for entity in shield_query.iter() {

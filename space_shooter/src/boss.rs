@@ -120,6 +120,11 @@ fn spawn_boss(mut commands: Commands, asset_server: Res<AssetServer>) {
         Sprite::from_image(asset_server.load("PNG/Enemies/enemyBlack2.png")),
         Transform::from_xyz(0.0, GAME_HEIGHT / 2.0 + 80.0, 1.0).with_scale(Vec3::splat(BOSS_SCALE)),
     ));
+    commands.spawn((
+        AudioPlayer::new(asset_server.load("Bonus/sfx_boss_spawn.ogg")),
+        PlaybackSettings::DESPAWN,
+        DespawnOnExit(AppState::InGame),
+    ));
 }
 
 fn random_shoot_timer() -> Timer {
@@ -205,6 +210,12 @@ fn boss_shoot(
         }
         boss.shoot_timer = random_shoot_timer();
 
+        commands.spawn((
+            AudioPlayer::new(asset_server.load("Bonus/sfx_boss_shot.ogg")),
+            PlaybackSettings::DESPAWN,
+            DespawnOnExit(AppState::InGame),
+        ));
+
         let count = rand::rng().random_range(1..=4);
 
         for i in 0..count {
@@ -250,12 +261,18 @@ fn boss_defeated(
     mut query: Query<(Entity, &Health, &mut Sprite), With<Boss>>,
     mut score: ResMut<Score>,
     mut next_state: ResMut<NextState<GameState>>,
+    asset_server: Res<AssetServer>,
 ) {
     for (entity, health, mut sprite) in query.iter_mut() {
         let hp = health.current as f32 / health.max as f32;
         sprite.color = Color::srgb(1.0, hp, hp);
 
         if health.current == 0 {
+            commands.spawn((
+                AudioPlayer::new(asset_server.load("Bonus/sfx_boss_defeated.ogg")),
+                PlaybackSettings::DESPAWN,
+                DespawnOnExit(AppState::InGame),
+            ));
             commands.entity(entity).despawn();
             score.points += BOSS_POINTS;
             next_state.set(GameState::Normal);

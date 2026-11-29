@@ -3,6 +3,7 @@ use bevy::{
         MenuAction, MenuButton, MenuEvent, MenuItem, MenuPopup,
         Slider, SliderRange, SliderThumb, SliderValue, ValueChange,
     observe}, window::{MonitorSelection, PrimaryWindow, WindowMode},
+    audio::{GlobalVolume, Volume}
 };
 
 use crate::{AppState, button::button};
@@ -37,6 +38,7 @@ fn spawn_settings(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     windows: Query<&Window, With<PrimaryWindow>>,
+    volume: Res<GlobalVolume>,
 ) {
     let Ok(window) = windows.single() else {
         return;
@@ -46,7 +48,7 @@ fn spawn_settings(
     } else {
         "Borderless Fullscreen"
     };
-    let value = 0.5;
+    let value = volume.volume.to_linear().clamp(0.0, 1.0);
 
     commands.spawn((
         SettingUI,
@@ -323,13 +325,17 @@ fn back_clicked(_event: On<Activate>, mut next_state: ResMut<NextState<AppState>
     next_state.set(AppState::Menu);
 }
 
-//updates Slider and percentage
-fn audio_slider_changed(event: On<ValueChange<f32>>,
-    mut commands: Commands, 
-    mut thumbs: Query<&mut Node, With<AudioSliderThumb>>, 
-    mut labels: Query<&mut Text, With<AudioSliderLabel>>,){
+//updates Slider, percentage and volume
+fn audio_slider_changed(
+    event: On<ValueChange<f32>>,
+    mut commands: Commands,
+    mut thumbs: Query<&mut Node, With<AudioSliderThumb>>,
+    mut labels: Query<&mut Text, With<AudioSliderLabel>>,
+    mut volume: ResMut<GlobalVolume>,
+) {
+    let value = event.value.clamp(0.0, 1.0);
 
-    let value = event.value;
+    volume.volume = Volume::Linear(value);
 
     commands
         .entity(event.source)
@@ -339,8 +345,7 @@ fn audio_slider_changed(event: On<ValueChange<f32>>,
         thumb.left = percent(value * 100.0);
     }
 
-    if let Ok(mut label) = labels.single_mut(){
+    if let Ok(mut label) = labels.single_mut() {
         *label = Text::new(format!("{:.0}%", value * 100.0));
-        
     }
 }

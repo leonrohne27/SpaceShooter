@@ -1,5 +1,6 @@
 use crate::AppState;
 use crate::GAME_HEIGHT;
+use crate::GameState;
 use crate::PauseState;
 use crate::difficulty::Difficulty;
 use bevy::prelude::*;
@@ -23,6 +24,10 @@ pub struct EnemySlot(pub Vec2);
 #[derive(Component)]
 pub struct EnemyEntering;
 
+// Marks an enemy that flies out of the screen because the boss comes
+#[derive(Component)]
+pub struct EnemyLeaving;
+
 impl Plugin for EnemyPlugin {
     fn build(&self, app: &mut App) {
         let mut rng = rand::rng();
@@ -31,7 +36,13 @@ impl Plugin for EnemyPlugin {
             rng.random_range(2.0..3.0),
             TimerMode::Once,
         )));
-        app.add_systems(Update, (spawn_enemy, enemy_fly_in, enemy_shoot_timer)
+        app.add_systems(OnEnter(GameState::BossFight), enemies_leave);
+        app.add_systems(Update, (
+                spawn_enemy.run_if(in_state(GameState::Normal)),
+                enemy_fly_in,
+                enemy_fly_out,
+                enemy_shoot_timer,
+            )
             .run_if(in_state(AppState::InGame))
             .run_if(in_state(PauseState::Running)));
     }
@@ -45,6 +56,7 @@ const ENEMY_ROW_Y: f32 = 150.0;
 
 const SPAWN_OFFSET_ABOVE_SCREEN: f32 = 60.0;
 const FLY_IN_SPEED: f32 = 6.0;
+const FLY_OUT_SPEED: f32 = 300.0;
 
 fn spawn_enemy(
     mut commands: Commands,
@@ -93,7 +105,8 @@ fn spawn_enemy(
         )),
         DespawnOnExit(AppState::InGame),
         Sprite::from_image(asset_server.load("PNG/Enemies/enemyRed1.png")),
-        Transform::from_xyz(spawn_pos.x, start_y, 1.0),
+        // 93 px sprite -> ~70 px, matches the 35 px hit radius
+        Transform::from_xyz(spawn_pos.x, start_y, 1.0).with_scale(Vec3::splat(0.75)),
     ));
 }
 
@@ -116,9 +129,30 @@ fn enemy_fly_in(
     }
 }
 
+fn enemies_leave(mut commands: Commands, query: Query<Entity, With<Enemy>>) {
+    for entity in query.iter() {
+        commands.entity(entity).remove::<EnemyEntering>().insert(EnemyLeaving);
+    }
+}
+
+fn enemy_fly_out(
+    mut commands: Commands,
+    time: Res<Time>,
+    mut query: Query<(Entity, &mut Transform), With<EnemyLeaving>>,
+) {
+    for (entity, mut transform) in query.iter_mut() {
+        transform.translation.y += FLY_OUT_SPEED * time.delta_secs();
+
+        if transform.translation.y > GAME_HEIGHT / 2.0 + SPAWN_OFFSET_ABOVE_SCREEN {
+            commands.entity(entity).despawn();
+        }
+    }
+}
+
+// leaving enemies stop shooting
 fn enemy_shoot_timer(
     time: Res<Time>,
-    mut query: Query<&mut EnemyShootTimer, With<Enemy>>,
+    mut query: Query<&mut EnemyShootTimer, (With<Enemy>, Without<EnemyLeaving>)>,
 ) {
     for mut timer in query.iter_mut() {
         timer.0.tick(time.delta());

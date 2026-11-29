@@ -1,5 +1,6 @@
 use crate::AppState;
 use crate::asteroid::Asteroid;
+use crate::boss::{Boss, BossEntering};
 use crate::bullet::EnemyBullet;
 use crate::bullet::PlayerBullet;
 use crate::enemy::Enemy;
@@ -18,6 +19,7 @@ impl Plugin for CollisionPlugin {
                 player_enemy_bullet_collision,
                 player_asteroid_collision,
                 player_bullet_enemy_collision,
+                player_bullet_boss_collision,
             )
                 .run_if(in_state(AppState::InGame)),
         );
@@ -96,6 +98,29 @@ fn player_bullet_enemy_collision(
 
                 break;
             }
+        }
+    }
+}
+
+// Bullet from Player hits the Boss -> Boss -1 HP
+fn player_bullet_boss_collision(
+    mut commands: Commands,
+    bullet_query: Query<(Entity, &Transform), With<PlayerBullet>>,
+    mut boss_query: Query<(&Transform, &mut Health), (With<Boss>, Without<BossEntering>)>,
+) {
+    let Ok((boss_transform, mut health)) = boss_query.single_mut() else {
+        return;
+    };
+
+    for (bullet_entity, bullet_transform) in bullet_query.iter() {
+        let distance = boss_transform
+            .translation
+            .truncate()
+            .distance(bullet_transform.translation.truncate());
+
+        if distance < 70.0 {
+            health.current = health.current.saturating_sub(1);
+            commands.entity(bullet_entity).despawn();
         }
     }
 }

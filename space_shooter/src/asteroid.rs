@@ -1,4 +1,4 @@
-use crate::{AppState, PauseState};
+use crate::{AppState, GameState, PauseState};
 use bevy::prelude::*;
 use rand::distr::weighted::WeightedIndex;
 use rand::prelude::*;
@@ -29,7 +29,7 @@ impl Plugin for AsteroidPlugin {
         });
         app.add_systems(
             Update,
-            (spawn_asteroid, move_asteroid)
+            (spawn_asteroid.run_if(in_state(GameState::Normal)), move_asteroid)
             .run_if(in_state(AppState::InGame))
             .run_if(in_state(PauseState::Running)),
         );

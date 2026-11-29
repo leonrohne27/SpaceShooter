@@ -1,4 +1,5 @@
 use crate::{AppState, PauseState};
+use crate::boss::BossBullet;
 use crate::enemy::{Enemy, EnemyShootTimer};
 use crate::player::Player;
 use bevy::prelude::*;
@@ -78,7 +79,7 @@ fn player_bullet_movement(
 }
 
 fn enemy_bullet_movement(
-    mut bullet_query: Query<&mut Transform, With<EnemyBullet>>,
+    mut bullet_query: Query<&mut Transform, (With<EnemyBullet>, Without<BossBullet>)>,
     time: Res<Time>,
 ) {
     for mut bullet in bullet_query.iter_mut() {

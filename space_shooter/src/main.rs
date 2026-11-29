@@ -1,4 +1,5 @@
 mod asteroid;
+mod boss;
 mod bullet;
 mod button;
 mod collision;
@@ -15,6 +16,7 @@ mod score;
 mod escmenu;
 
 use asteroid::AsteroidPlugin;
+use boss::BossPlugin;
 use bevy::camera::{ScalingMode, Viewport, visibility::RenderLayers};
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
@@ -49,6 +51,15 @@ enum PauseState {
     
 }
 
+// only exists while InGame, starts as Normal
+#[derive(SubStates, Debug, Clone, Copy, Default, Eq, PartialEq, Hash)]
+#[source(AppState = AppState::InGame)]
+enum GameState {
+    #[default]
+    Normal,
+    BossFight,
+}
+
 
 
 /// Size of the playfield in world units. It stays the same in every window mode;
@@ -76,6 +87,7 @@ fn main() {
         }))
         .init_state::<AppState>()
         .init_state::<PauseState>()
+        .add_sub_state::<GameState>()
         .add_plugins(MenuPlugin)
         .add_plugins(SettingsPlugin)
         .add_plugins(GamePlugin)
@@ -85,6 +97,7 @@ fn main() {
         .add_plugins(AsteroidPlugin)
         .add_plugins(HealthPlugin)
         .add_plugins(EnemyPlugin)
+        .add_plugins(BossPlugin)
         .add_plugins(CollisionPlugin)
         .add_plugins(ScorePlugin)
         .add_plugins(DamageEffectPlugin)

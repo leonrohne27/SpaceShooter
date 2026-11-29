@@ -27,17 +27,11 @@ impl Plugin for AsteroidPlugin {
             // initial Timer until first asteroids spawn
             timer: Timer::from_seconds(rng.random_range(2.0..3.0), TimerMode::Once),
         });
-        app.add_systems(OnEnter(AppState::InGame), reset_asteroid_spawner);
         app.add_systems(
             Update,
             (spawn_asteroid, move_asteroid).run_if(in_state(AppState::InGame)),
         );
     }
-}
-
-fn reset_asteroid_spawner(mut spawner: ResMut<AsteroidSpawner>) {
-    let mut rng = rand::rng();
-    spawner.timer = Timer::from_seconds(rng.random_range(2.0..3.0), TimerMode::Once);
 }
 
 fn choose_size() -> AsteroidSize {
@@ -71,7 +65,7 @@ fn spawn_asteroid(
     let mut rng = rand::rng();
 
     // amount of asteroids should vary
-    let astroid_spawn_count = rng.random_range(2..=3);
+    let astroid_spawn_count = rng.random_range(2..=4);
 
     for _ in 0..astroid_spawn_count {
         let size = choose_size();
@@ -94,7 +88,7 @@ fn spawn_asteroid(
     }
 
     // asteroids spawn time should vary
-    spawner.timer = Timer::from_seconds(rng.random_range(0.8..2.0), TimerMode::Once)
+    spawner.timer = Timer::from_seconds(rng.random_range(0.5..2.5), TimerMode::Once)
 }
 
 fn move_asteroid(mut asteroid_query: Query<&mut Transform, With<Asteroid>>, time: Res<Time>) {

@@ -67,7 +67,7 @@ fn spawn_asteroid(
     let mut rng = rand::rng();
 
     // amount of asteroids should vary
-    let astroid_spawn_count = rng.random_range(2..=3);
+    let astroid_spawn_count = rng.random_range(2..=4);
 
     for _ in 0..astroid_spawn_count {
         let size = choose_size();
@@ -83,13 +83,14 @@ fn spawn_asteroid(
 
         commands.spawn((
             Asteroid,
+            DespawnOnExit(AppState::InGame),
             Sprite::from_image(texture.clone()),
             Transform::from_xyz(x_coordinate, 300.0, 1.0),
         ));
     }
 
     // asteroids spawn time should vary
-    spawner.timer = Timer::from_seconds(rng.random_range(0.8..2.0), TimerMode::Once)
+    spawner.timer = Timer::from_seconds(rng.random_range(0.5..2.5), TimerMode::Once)
 }
 
 fn move_asteroid(mut asteroid_query: Query<&mut Transform, With<Asteroid>>, time: Res<Time>) {

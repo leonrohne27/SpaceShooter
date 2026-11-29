@@ -49,6 +49,7 @@ fn spawn_hearts(
     commands
         .spawn((
             HealthUI,
+            DespawnOnExit(AppState::InGame),
             Node {
             width: Val::Percent(100.0),
             position_type: PositionType::Absolute,

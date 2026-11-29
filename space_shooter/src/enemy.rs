@@ -119,10 +119,9 @@ fn enemy_fly_in(
     }
 }
 
-// delay until enemies start shooting
 fn enemy_shoot_timer(
     time: Res<Time>,
-    mut query: Query<&mut EnemyShootTimer, (With<Enemy>, Without<EnemyEntering>)>,
+    mut query: Query<&mut EnemyShootTimer, With<Enemy>>,
 ) {
     for mut timer in query.iter_mut() {
         timer.0.tick(time.delta());
